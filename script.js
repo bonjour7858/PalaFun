@@ -2,8 +2,8 @@
 const SUPABASE_URL = 'https://tthjpfvvivykqtsmxjcb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_zrFBBM5hK1gcd8mABTmfrg_KB61SPJK';
 
-// Initialisation sécurisée sans redéclaration multiple
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// On utilise 'db' pour l'instance afin d'éviter tout conflit de nommage global
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // --- ELEMENTS DU DOM ---
 const authSection = document.getElementById('authSection');
@@ -57,7 +57,7 @@ authForm.addEventListener('submit', async (e) => {
 
     if (isSignUp) {
         const username = usernameInput.value;
-        const { data, error } = await supabase.auth.signUp({
+        const { data, error } = await db.auth.signUp({
             email,
             password,
             options: {
@@ -72,7 +72,7 @@ authForm.addEventListener('submit', async (e) => {
             toggleAuthMode.click();
         }
     } else {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const { data, error } = await db.auth.signInWithPassword({
             email,
             password
         });
@@ -91,7 +91,7 @@ function showError(message) {
 
 // Vérifier si un utilisateur est connecté
 async function checkUser() {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await db.auth.getSession();
     if (session) {
         authSection.classList.add('hidden');
         appSection.classList.remove('hidden');
@@ -101,7 +101,7 @@ async function checkUser() {
             <button id="logoutBtn" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg transition border border-slate-700">Déconnexion</button>
         `;
         document.getElementById('logoutBtn').addEventListener('click', async () => {
-            await supabase.auth.signOut();
+            await db.auth.signOut();
             window.location.reload();
         });
 
@@ -125,9 +125,9 @@ postForm.addEventListener('submit', async (e) => {
     const content = postContent.value.trim();
     if (!content) return;
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { user } } = await db.auth.getUser();
 
-    const { error } = await supabase
+    const { error } = await db
         .from('posts')
         .insert([{ content: content, user_id: user.id }]);
 
@@ -141,7 +141,7 @@ postForm.addEventListener('submit', async (e) => {
 });
 
 async function loadPosts() {
-    const { data: posts, error } = await supabase
+    const { data: posts, error } = await db
         .from('posts')
         .select(`
             id,
