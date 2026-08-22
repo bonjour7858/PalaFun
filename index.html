@@ -7,7 +7,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css">
-    <!-- SDK Supabase -->
+    <!-- SDK Supabase (chargé une seule fois ici) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
@@ -47,7 +47,7 @@
             </form>
             <p class="text-center text-xs text-slate-400 mt-4">
                 <span id="toggleText">Pas encore de compte ?</span> 
-                <button id="toggleAuthMode" class="text-purple-400 hover:underline font-medium ml-1">S'inscrire</button>
+                <button id="toggleAuthMode" type="button" class="text-purple-400 hover:underline font-medium ml-1">S'inscrire</button>
             </p>
             <div id="authError" class="hidden mt-3 text-xs text-red-400 text-center bg-red-950/40 p-2 rounded-lg border border-red-900/50"></div>
         </section>
