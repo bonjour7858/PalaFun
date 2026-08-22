@@ -7,8 +7,6 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="style.css">
-    <!-- SDK Supabase (chargé une seule fois ici) -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
 
@@ -18,16 +16,14 @@
             <h1 class="text-xl font-black tracking-tight text-purple-400 flex items-center gap-2">
                 ⚡ MESHUP
             </h1>
-            <div id="authHeader" class="flex items-center gap-3">
-                <!-- Rempli dynamiquement par JS -->
-            </div>
+            <div id="authHeader" class="flex items-center gap-3"></div>
         </div>
     </header>
 
     <!-- Contenu Principal -->
     <main class="max-w-2xl mx-auto px-4 py-6 w-full flex-grow">
         
-        <!-- Section Authentification (Affichée si déconnecté) -->
+        <!-- Section Authentification -->
         <section id="authSection" class="bg-slate-900 border border-purple-900/30 p-6 rounded-2xl shadow-xl mb-6">
             <h2 id="authTitle" class="text-lg font-semibold mb-4 text-purple-200">Connexion à MeshUp</h2>
             <form id="authForm" class="space-y-4">
@@ -52,10 +48,8 @@
             <div id="authError" class="hidden mt-3 text-xs text-red-400 text-center bg-red-950/40 p-2 rounded-lg border border-red-900/50"></div>
         </section>
 
-        <!-- Section Feed & Post (Affichée si connecté) -->
+        <!-- Section App -->
         <div id="appSection" class="hidden space-y-6">
-            
-            <!-- Boîte de publication -->
             <div class="bg-slate-900 border border-purple-900/30 p-4 rounded-2xl shadow-lg">
                 <form id="postForm">
                     <textarea id="postContent" rows="3" placeholder="Qu'avez-vous à partager sur MeshUp ?" required maxlength="280" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-slate-200 focus:outline-none focus:border-purple-500 resize-none"></textarea>
@@ -65,23 +59,18 @@
                     </div>
                 </form>
             </div>
-
-            <!-- Fil d'actualité -->
             <div class="space-y-4">
                 <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">Fil d'actualité</h3>
-                <div id="postsContainer" class="space-y-4">
-                    <!-- Les posts s'afficheront ici -->
-                </div>
+                <div id="postsContainer" class="space-y-4"></div>
             </div>
-
         </div>
     </main>
 
-    <!-- Pied de page -->
     <footer class="text-center py-6 text-xs text-slate-600 border-t border-slate-900">
         MeshUp — Propulsé par Supabase
     </footer>
 
-    <script src="script.js"></script>
+    <!-- SDK Supabase chargé via un module ES moderne -->
+    <script type="module" src="script.js"></script>
 </body>
 </html>
