@@ -2,6 +2,7 @@
 const SUPABASE_URL = 'https://tthjpfvvivykqtsmxjcb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_zrFBBM5hK1gcd8mABTmfrg_KB61SPJK';
 
+// Initialisation sécurisée sans redéclaration multiple
 const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // --- ELEMENTS DU DOM ---
