@@ -1,11 +1,10 @@
-// --- CONFIGURATION SUPABASE ---
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm'
+
 const SUPABASE_URL = 'https://tthjpfvvivykqtsmxjcb.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_zrFBBM5hK1gcd8mABTmfrg_KB61SPJK';
 
-// On utilise 'db' pour l'instance afin d'éviter tout conflit de nommage global
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// --- ELEMENTS DU DOM ---
 const authSection = document.getElementById('authSection');
 const appSection = document.getElementById('appSection');
 const authForm = document.getElementById('authForm');
@@ -27,7 +26,6 @@ const charCount = document.getElementById('charCount');
 
 let isSignUp = false;
 
-// --- GESTION DE L'AUTHENTIFICATION (UI) ---
 toggleAuthMode.addEventListener('click', () => {
     isSignUp = !isSignUp;
     if (isSignUp) {
@@ -48,7 +46,6 @@ toggleAuthMode.addEventListener('click', () => {
     authError.classList.add('hidden');
 });
 
-// Soumission du formulaire Connexion / Inscription
 authForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     authError.classList.add('hidden');
@@ -57,25 +54,20 @@ authForm.addEventListener('submit', async (e) => {
 
     if (isSignUp) {
         const username = usernameInput.value;
-        const { data, error } = await db.auth.signUp({
+        const { error } = await db.auth.signUp({
             email,
             password,
-            options: {
-                data: { username: username }
-            }
+            options: { data: { username: username } }
         });
         if (error) {
             showError(error.message);
         } else {
-            alert("Compte créé avec succès ! Connectez-vous dès maintenant.");
+            alert("Compte créé avec succès ! Connectez-vous.");
             isSignUp = false;
             toggleAuthMode.click();
         }
     } else {
-        const { data, error } = await db.auth.signInWithPassword({
-            email,
-            password
-        });
+        const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) {
             showError("Email ou mot de passe incorrect.");
         } else {
@@ -89,13 +81,11 @@ function showError(message) {
     authError.classList.remove('hidden');
 }
 
-// Vérifier si un utilisateur est connecté
 async function checkUser() {
     const { data: { session } } = await db.auth.getSession();
     if (session) {
         authSection.classList.add('hidden');
         appSection.classList.remove('hidden');
-        
         authHeader.innerHTML = `
             <span class="text-xs text-slate-400">Connecté</span>
             <button id="logoutBtn" class="bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1.5 rounded-lg transition border border-slate-700">Déconnexion</button>
@@ -104,7 +94,6 @@ async function checkUser() {
             await db.auth.signOut();
             window.location.reload();
         });
-
         loadPosts();
     } else {
         authSection.classList.remove('hidden');
@@ -113,11 +102,8 @@ async function checkUser() {
     }
 }
 
-// --- GESTION DES POSTS ---
-
 postContent.addEventListener('input', () => {
-    const remaining = 280 - postContent.value.length;
-    charCount.textContent = remaining;
+    charCount.textContent = 280 - postContent.value.length;
 });
 
 postForm.addEventListener('submit', async (e) => {
@@ -126,13 +112,10 @@ postForm.addEventListener('submit', async (e) => {
     if (!content) return;
 
     const { data: { user } } = await db.auth.getUser();
-
-    const { error } = await db
-        .from('posts')
-        .insert([{ content: content, user_id: user.id }]);
+    const { error } = await db.from('posts').insert([{ content: content, user_id: user.id }]);
 
     if (error) {
-        alert("Erreur lors de la publication : " + error.message);
+        alert("Erreur : " + error.message);
     } else {
         postContent.value = '';
         charCount.textContent = '280';
@@ -143,43 +126,31 @@ postForm.addEventListener('submit', async (e) => {
 async function loadPosts() {
     const { data: posts, error } = await db
         .from('posts')
-        .select(`
-            id,
-            content,
-            created_at,
-            user_id,
-            profiles (username, avatar_url)
-        `)
+        .select(`id, content, created_at, user_id, profiles (username, avatar_url)`)
         .order('created_at', { ascending: false });
 
-    if (error) {
-        console.error("Erreur chargement posts:", error);
-        return;
-    }
+    if (error) return;
 
     postsContainer.innerHTML = '';
-    
     if (posts.length === 0) {
-        postsContainer.innerHTML = `<p class="text-center text-slate-500 text-sm py-8">Aucun post sur MeshUp pour le moment. Soyez le premier !</p>`;
+        postsContainer.innerHTML = `<p class="text-center text-slate-500 text-sm py-8">Aucun post pour le moment.</p>`;
         return;
     }
 
     posts.forEach(post => {
-        const username = post.profiles?.username || 'Utilisateur inconnu';
-        const date = new Date(post.created_at).toLocaleDateString('fr-FR', {
-            hour: '2-digit', minute: '2-digit'
-        });
+        const username = post.profiles?.username || 'Inconnu';
+        const date = new Date(post.created_at).toLocaleDateString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
-        const postElement = document.createElement('div');
-        postElement.className = "bg-slate-900 border border-purple-900/20 p-4 rounded-2xl shadow-sm space-y-2";
-        postElement.innerHTML = `
+        const div = document.createElement('div');
+        div.className = "bg-slate-900 border border-purple-900/20 p-4 rounded-2xl shadow-sm space-y-2";
+        div.innerHTML = `
             <div class="flex items-center justify-between">
                 <span class="font-semibold text-sm text-purple-300">@${escapeHtml(username)}</span>
                 <span class="text-xs text-slate-500">${date}</span>
             </div>
             <p class="text-sm text-slate-200 whitespace-pre-wrap break-words">${escapeHtml(post.content)}</p>
         `;
-        postsContainer.appendChild(postElement);
+        postsContainer.appendChild(div);
     });
 }
 
